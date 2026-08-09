@@ -24,7 +24,7 @@ defmodule PianoPhx.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="flex flex-col items-center gap-6">
+    <div class="flex flex-col items-center gap-6" phx-window-keydown="keydown">
       <div class="w-[300px] h-[300px] shrink-0">
         <img
           :if={@song && @song.cover_art_url}
@@ -39,14 +39,11 @@ defmodule PianoPhx.DashboardLive do
         </div>
       </div>
 
-      <div :if={@song} class="text-center space-y-1">
-        <h2 class="text-2xl font-bold">{@song.title}</h2>
-        <p class="text-lg text-base-content/70">{@song.artist}</p>
-        <p class="text-sm text-base-content/50">{@song.album}</p>
-      </div>
-
-      <div :if={!@song} class="text-center">
-        <p class="text-base-content/50">No song playing</p>
+      <div class="text-center space-y-1 min-h-[6.5rem]">
+        <h2 :if={@song} class="text-2xl font-bold">{@song.title}</h2>
+        <p :if={@song} class="text-lg text-base-content/70">{@song.artist}</p>
+        <p :if={@song} class="text-sm text-base-content/50">{@song.album}</p>
+        <p :if={!@song} class="text-base-content/50">No song playing</p>
       </div>
 
       <div class="flex items-center gap-4">
@@ -89,26 +86,38 @@ defmodule PianoPhx.DashboardLive do
             const tag = group.dataset.tagGroup;
             const content = group.querySelector("[data-tag-content]");
             const chevron = group.querySelector("[data-tag-chevron]");
+            const count = group.querySelector("[data-tag-count]");
+            const header = group.querySelector("[data-tag-header]");
             if (state[tag] === false) {
               content.classList.add("hidden");
               chevron.classList.add("-rotate-90");
+              if (count) count.classList.remove("hidden");
+              if (header) header.classList.add("text-base-content/40");
             } else {
               content.classList.remove("hidden");
               chevron.classList.remove("-rotate-90");
+              if (count) count.classList.add("hidden");
+              if (header) header.classList.remove("text-base-content/40");
             }
           });
         },
         forceExpandAll() {
           this.el.querySelectorAll("[data-tag-content]").forEach(el => el.classList.remove("hidden"));
           this.el.querySelectorAll("[data-tag-chevron]").forEach(el => el.classList.remove("-rotate-90"));
+          this.el.querySelectorAll("[data-tag-count]").forEach(el => el.classList.add("hidden"));
+          this.el.querySelectorAll("[data-tag-header]").forEach(el => el.classList.remove("text-base-content/40"));
         },
         toggle(tag) {
           const group = this.el.querySelector(`[data-tag-group="${tag}"]`);
           if (!group) return;
           const content = group.querySelector("[data-tag-content]");
           const chevron = group.querySelector("[data-tag-chevron]");
+          const count = group.querySelector("[data-tag-count]");
+          const header = group.querySelector("[data-tag-header]");
           const isHidden = content.classList.toggle("hidden");
           chevron.classList.toggle("-rotate-90", isHidden);
+          if (count) count.classList.toggle("hidden", !isHidden);
+          if (header) header.classList.toggle("text-base-content/40", isHidden);
 
           const saved = localStorage.getItem("station_collapse_state");
           const state = saved ? JSON.parse(saved) : {};
@@ -138,7 +147,8 @@ defmodule PianoPhx.DashboardLive do
         end)
       end
 
-    az_list = build_az_list(assigns.stations, missing_stations, filter_lower, assigns.current_station)
+    az_list =
+      build_az_list(assigns.stations, missing_stations, filter_lower, assigns.current_station)
 
     assigns =
       assigns
@@ -158,21 +168,20 @@ defmodule PianoPhx.DashboardLive do
     >
       <div class="absolute inset-0" phx-click="close_station_modal"></div>
       <div class="bg-base-100 rounded-xl shadow-2xl w-full max-w-6xl max-h-[85vh] flex flex-col mx-4 relative z-10">
-        <%!-- Header --%>
-        <div class="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 class="text-lg font-bold">Choose station</h2>
-          <button phx-click="close_station_modal" class="btn btn-ghost btn-sm btn-circle">
-            <.icon name="hero-x-mark" class="size-5" />
-          </button>
-        </div>
-
-        <%!-- Tabs --%>
-        <div class="flex px-5 gap-1" role="tablist">
+        <%!-- Header + Tabs --%>
+        <div class="flex items-end px-5 pt-4 border-b border-base-content/20 relative" role="tablist">
+          <h2 class="absolute left-1/2 -translate-x-1/2 top-4 text-lg font-bold">Choose Station</h2>
           <button
             phx-click="switch_tab"
             phx-value-tab="by_tag"
             role="tab"
-            class={"tab tab-bordered #{if @active_tab == :by_tag, do: "tab-active"}"}
+            class={[
+              "px-4 py-2 text-sm font-medium -mb-px rounded-t-lg cursor-pointer",
+              if(@active_tab == :by_tag,
+                do: "border border-base-content/20 border-b-base-100 bg-base-100",
+                else: "text-base-content/50 hover:text-base-content"
+              )
+            ]}
           >
             By Tag
           </button>
@@ -180,9 +189,19 @@ defmodule PianoPhx.DashboardLive do
             phx-click="switch_tab"
             phx-value-tab="az"
             role="tab"
-            class={"tab tab-bordered #{if @active_tab == :az, do: "tab-active"}"}
+            class={[
+              "px-4 py-2 text-sm font-medium -mb-px rounded-t-lg cursor-pointer",
+              if(@active_tab == :az,
+                do: "border border-base-content/20 border-b-base-100 bg-base-100",
+                else: "text-base-content/50 hover:text-base-content"
+              )
+            ]}
           >
             A&ndash;Z
+          </button>
+          <div class="flex-1"></div>
+          <button phx-click="close_station_modal" class="btn btn-ghost btn-sm btn-circle mb-1">
+            <.icon name="hero-x-mark" class="size-5" />
           </button>
         </div>
 
@@ -194,7 +213,7 @@ defmodule PianoPhx.DashboardLive do
             value={@filter}
             phx-keyup="filter_stations"
             phx-debounce="100"
-            class="input input-bordered input-sm w-full"
+            class="input input-bordered input-sm w-full focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20"
             autofocus
             id="station-filter-input"
           />
@@ -202,7 +221,12 @@ defmodule PianoPhx.DashboardLive do
 
         <%!-- Body --%>
         <div class="overflow-y-auto flex-1 px-5 pb-4">
-          <div :if={@active_tab == :by_tag} id="tag-groups" phx-hook=".StationCollapseState" class="columns-2 gap-4">
+          <div
+            :if={@active_tab == :by_tag}
+            id="tag-groups"
+            phx-hook=".StationCollapseState"
+            class="columns-2 gap-4"
+          >
             <.tag_group
               :for={{tag, stations} <- @tag_groups}
               tag={tag}
@@ -228,7 +252,7 @@ defmodule PianoPhx.DashboardLive do
             >
               <button
                 type="button"
-                class="flex items-center gap-2 w-full text-left py-1 font-semibold text-sm text-warning"
+                class="flex items-center gap-2 w-full text-left py-1 font-semibold text-sm text-warning cursor-pointer transition-colors hover:text-primary"
                 onclick="this.closest('[phx-hook]').dispatchEvent(new CustomEvent('toggle-tag', {detail: {tag: 'missing'}}))"
               >
                 <span data-tag-chevron class="transition-transform">
@@ -245,7 +269,7 @@ defmodule PianoPhx.DashboardLive do
                 </div>
                 <div
                   :for={name <- @missing_filtered}
-                  class="flex items-center gap-1 py-0.5 px-1 text-xs rounded opacity-50 bg-warning/10 cursor-not-allowed"
+                  class="flex items-center gap-1 py-0.5 px-1 text-sm rounded opacity-50 bg-warning/10 cursor-not-allowed"
                 >
                   {display_station_name(name)}
                 </div>
@@ -258,7 +282,7 @@ defmodule PianoPhx.DashboardLive do
               :for={entry <- @az_list}
               class={[
                 "flex items-center gap-2 py-1.5 px-2 rounded",
-                entry.current && "bg-primary/10",
+                entry.current && "",
                 entry.missing && "opacity-50 bg-warning/10 cursor-not-allowed",
                 !entry.missing && "hover:bg-base-200 cursor-pointer"
               ]}
@@ -271,7 +295,11 @@ defmodule PianoPhx.DashboardLive do
               <span class={["text-sm flex-1", entry.current && "font-semibold"]}>
                 {display_station_name(entry.name)}
               </span>
-              <.icon :if={entry.current} name="hero-speaker-wave-solid" class="size-3.5 text-primary shrink-0" />
+              <.icon
+                :if={entry.current}
+                name="hero-speaker-wave-solid"
+                class="size-3.5 text-primary shrink-0"
+              />
               <span
                 :for={tag <- entry.tags}
                 class="badge badge-ghost badge-sm"
@@ -279,10 +307,16 @@ defmodule PianoPhx.DashboardLive do
                 {PianoCtl.tag_display_name(tag)}
               </span>
             </div>
-            <div :if={@az_list == [] && @filter != ""} class="text-sm text-base-content/40 py-4 text-center">
+            <div
+              :if={@az_list == [] && @filter != ""}
+              class="text-sm text-base-content/40 py-4 text-center"
+            >
               No matching stations
             </div>
-            <div :if={@az_list == [] && @filter == ""} class="text-sm text-base-content/40 py-4 text-center">
+            <div
+              :if={@az_list == [] && @filter == ""}
+              class="text-sm text-base-content/40 py-4 text-center"
+            >
               No stations available yet
             </div>
           </div>
@@ -293,8 +327,13 @@ defmodule PianoPhx.DashboardLive do
   end
 
   defp tag_group(assigns) do
-    tag_key = if assigns.tag == :uncategorized, do: "uncategorized", else: Atom.to_string(assigns.tag)
-    display = if assigns.tag == :uncategorized, do: "Uncategorized", else: PianoCtl.tag_display_name(assigns.tag)
+    tag_key =
+      if assigns.tag == :uncategorized, do: "uncategorized", else: Atom.to_string(assigns.tag)
+
+    display =
+      if assigns.tag == :uncategorized,
+        do: "Uncategorized",
+        else: PianoCtl.tag_display_name(assigns.tag)
 
     assigns =
       assigns
@@ -305,8 +344,9 @@ defmodule PianoPhx.DashboardLive do
     <div data-tag-group={@tag_key} class="mb-2 break-inside-avoid">
       <button
         type="button"
+        data-tag-header
         class={[
-          "flex items-center gap-2 w-full text-left py-1 font-semibold text-sm",
+          "flex items-center gap-2 w-full text-left py-1 font-semibold text-sm cursor-pointer transition-colors hover:text-primary",
           @tag == :uncategorized && "text-base-content/60"
         ]}
         onclick={"this.closest('[phx-hook]').dispatchEvent(new CustomEvent('toggle-tag', {detail: {tag: '#{@tag_key}'}}))"}
@@ -315,15 +355,15 @@ defmodule PianoPhx.DashboardLive do
           <.icon name="hero-chevron-down" class="size-4" />
         </span>
         {@display}
-        <span class="text-base-content/40 font-normal text-xs ml-0.5">{length(@stations)}</span>
+        <span data-tag-count class="text-base-content/40 font-normal text-xs ml-0.5 hidden">{length(@stations)}</span>
       </button>
       <div data-tag-content class="pl-6">
-        <div class="grid grid-cols-2 gap-x-2">
+        <div class="grid grid-cols-2 gap-x-1">
           <div
             :for={name <- @stations}
             class={[
-              "flex items-center gap-1 py-0.5 px-1 text-xs rounded cursor-pointer hover:bg-base-200 truncate",
-              name == @current_station && "bg-primary/10 font-semibold"
+              "flex items-center gap-1 py-0.5 pr-1 text-sm rounded cursor-pointer transition-colors hover:text-primary truncate",
+              name == @current_station && "font-semibold"
             ]}
             phx-click="select_station"
             phx-value-number={@station_number_by_name[name]}
@@ -356,7 +396,8 @@ defmodule PianoPhx.DashboardLive do
 
   defp build_tag_groups(station_names, filter_lower) do
     {groups, _all_tagged, all_missing} =
-      Enum.reduce(PianoCtl.ordered_tags(), {[], MapSet.new(), []}, fn tag, {groups, tagged, missing} ->
+      Enum.reduce(PianoCtl.ordered_tags(), {[], MapSet.new(), []}, fn tag,
+                                                                      {groups, tagged, missing} ->
         tag_stations = PianoCtl.stations_for_tag(tag)
         tagged = Enum.reduce(tag_stations, tagged, &MapSet.put(&2, &1))
 
@@ -422,7 +463,7 @@ defmodule PianoPhx.DashboardLive do
       end)
 
     (live_entries ++ missing_entries)
-    |> Enum.sort_by(& &1.name)
+    |> Enum.sort_by(fn entry -> {entry.missing, entry.number || 0} end)
     |> then(fn entries ->
       if filter_lower == "" do
         entries
@@ -438,10 +479,17 @@ defmodule PianoPhx.DashboardLive do
   defp current_station_name(_), do: nil
 
   defp display_station_name(name) when is_binary(name) do
-    if String.ends_with?(name, " Radio"), do: String.slice(name, 0..-7//1), else: name
+    display = PianoCtl.station_display_name(name)
+    if String.ends_with?(display, " Radio"), do: String.slice(display, 0..-7//1), else: display
   end
 
   @impl true
+  def handle_event("keydown", %{"key" => "s"}, %{assigns: %{modal_open: false}} = socket) do
+    handle_event("open_station_modal", %{}, socket)
+  end
+
+  def handle_event("keydown", _params, socket), do: {:noreply, socket}
+
   def handle_event("play", _params, socket) do
     PianoCtl.Server.cmd(:play)
     {:noreply, socket}
@@ -459,7 +507,9 @@ defmodule PianoPhx.DashboardLive do
 
   def handle_event("open_station_modal", _params, socket) do
     stations = PianoCtl.list_stations()
-    {:noreply, assign(socket, modal_open: true, stations: stations, filter: "", active_tab: :by_tag)}
+
+    {:noreply,
+     assign(socket, modal_open: true, stations: stations, filter: "", active_tab: :by_tag)}
   end
 
   def handle_event("close_station_modal", _params, socket) do

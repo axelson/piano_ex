@@ -24,6 +24,7 @@ defmodule PianoCtl do
   defdelegate stations_for_tag(tag), to: PianoCtl.StationTags
   defdelegate tag_display_name(tag), to: PianoCtl.StationTags, as: :display_name
   defdelegate all_station_names, to: PianoCtl.StationTags
+  defdelegate station_display_name(name), to: PianoCtl.StationTags
 
   def print_stations do
     list_stations()

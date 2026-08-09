@@ -91,7 +91,8 @@ defmodule PianoCtl.Server do
     maybe_update_stations(state, stations)
   end
 
-  defp maybe_update_stations(%State{} = state, stations) when is_list(stations) and stations != [] do
+  defp maybe_update_stations(%State{} = state, stations)
+       when is_list(stations) and stations != [] do
     %State{state | stations: Enum.sort_by(stations, &elem(&1, 0))}
   end
 

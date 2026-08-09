@@ -11,7 +11,7 @@ defmodule PianoCtl.StationTags do
     "Anu'na Radio" => [:mid, :niche],
     "Beastie Boys Radio" => [:old],
     "Because You Loved Me Radio" => [:mid],
-    "Blow Me Away Radio" => [:high_energy],
+    "Blow Me Away Radio" => [:high_energy, :hard],
     "Bob Marley Radio" => [:relaxing],
     "Bon Jovi Radio" => [:rock],
     "Brandi Carlile Radio" => [:mid],
@@ -44,7 +44,7 @@ defmodule PianoCtl.StationTags do
     "Inner Universe Radio" => [:high_energy, :foreign],
     "j-hope + more" => [:foreign, :high_energy],
     "Jack Johnson Radio" => [:relaxing],
-    "Jamie Cullum Radio" => [:high_energy],
+    "Jamie Cullum Radio" => [:high_energy, :fun],
     "Jazz" => [:relaxing, :classical],
     "Jem Radio" => [],
     "Jesse Cook Radio" => [],
@@ -65,8 +65,8 @@ defmodule PianoCtl.StationTags do
     "Pink Floyd Radio" => [:rock, :niche, :old],
     "Priscilla Ahn Radio" => [],
     "QuickMix" => [:niche],
-    "Rammstein Radio" => [:rock, :high_energy, :favorite, :emotional],
-    "Relaxed Techno (Joker)" => [:high_energy],
+    "Rammstein Radio" => [:rock, :high_energy, :favorite, :emotional, :hard],
+    "Relaxed Techno (Joker)" => [:high_energy, :hard],
     "René Jacobs & Concerto Vocale Radio" => [],
     "Rhiannon Giddens Radio" => [],
     "Rock" => [:rock, :mid],
@@ -83,7 +83,7 @@ defmodule PianoCtl.StationTags do
     "The Christmas Song (Chestnuts Roasting On An Open Fire) Radio" => [:holiday],
     "The Seatbelts Radio" => [:foreign, :high_energy],
     "Thumbprint Radio" => [:niche],
-    "Timbaland & Malte Marten Radio" => [:relaxing],
+    "Timbaland & Malte Marten Radio" => [:relaxing, :meditative],
     "Today's Christmas Radio" => [:holiday],
     "Today's Hip Hop and Pop Hits Radio" => [:niche],
     "Tropical House" => [:niche],
@@ -132,6 +132,17 @@ defmodule PianoCtl.StationTags do
     niche: "Niche"
   }
 
+  @station_aliases %{
+    "Corcovado (Quiet Nights Of Quiet Stars) Radio" => "Corcovado",
+    "Legends Never Die (feat. Against the Current) Radio" => "Legends Never Die",
+    "HUNTR/X, EJAE, Audrey Nuna, REI AMI & KPop Demon Hunters Cast R" => "HUNTR/X",
+    "Oceans (Where Feet May Fail) Radio" => "Oceans",
+    "Deepak Chopra & Adam Plack Radio" => "Deepak Chopra",
+    "I Love Paris (Live) Radio" => "I Love Paris",
+    "Skyrim Main Theme (feat. Lindsey Sterling) Radio" => "Skyrim Main Theme",
+    "Future People (Live From Capitol Studio A) Radio" => "Future People"
+  }
+
   def ordered_tags, do: @ordered_tags
 
   def all_station_names, do: Map.keys(@station_tags)
@@ -147,8 +158,16 @@ defmodule PianoCtl.StationTags do
     |> Enum.sort()
   end
 
+  def station_display_name(station_name) do
+    Map.get(@station_aliases, station_name, station_name)
+  end
+
   def display_name(tag) do
-    Map.get(@display_names, tag, tag |> Atom.to_string() |> String.replace("_", " ") |> title_case())
+    Map.get(
+      @display_names,
+      tag,
+      tag |> Atom.to_string() |> String.replace("_", " ") |> title_case()
+    )
   end
 
   defp title_case(str) do
