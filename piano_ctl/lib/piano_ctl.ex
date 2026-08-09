@@ -19,6 +19,12 @@ defmodule PianoCtl do
   defdelegate get_current_song, to: PianoCtl.Server
   defdelegate list_stations, to: PianoCtl.Server
 
+  defdelegate ordered_tags, to: PianoCtl.StationTags
+  defdelegate tags_for_station(name), to: PianoCtl.StationTags
+  defdelegate stations_for_tag(tag), to: PianoCtl.StationTags
+  defdelegate tag_display_name(tag), to: PianoCtl.StationTags, as: :display_name
+  defdelegate all_station_names, to: PianoCtl.StationTags
+
   def print_stations do
     list_stations()
     |> Enum.each(fn {n, name} -> IO.puts("#{n} - #{name}") end)

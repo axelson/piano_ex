@@ -83,16 +83,19 @@ defmodule PianoCtl.Server do
        ) do
     song = Models.Song.from_event(event)
     now = NaiveDateTime.utc_now()
-
-    %State{state | current_song: song, updated_at: now}
+    state = %State{state | current_song: song, updated_at: now}
+    maybe_update_stations(state, event.stations)
   end
 
-  defp update_state_for_event(%State{} = state, %PianoParser.Event{stations: stations})
-       when is_list(stations) and stations != [] do
+  defp update_state_for_event(%State{} = state, %PianoParser.Event{stations: stations}) do
+    maybe_update_stations(state, stations)
+  end
+
+  defp maybe_update_stations(%State{} = state, stations) when is_list(stations) and stations != [] do
     %State{state | stations: Enum.sort_by(stations, &elem(&1, 0))}
   end
 
-  defp update_state_for_event(%State{} = state, %PianoParser.Event{}), do: state
+  defp maybe_update_stations(state, _stations), do: state
 
   defp do_get_current_song(%State{updated_at: nil}), do: nil
 
