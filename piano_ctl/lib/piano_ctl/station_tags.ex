@@ -140,7 +140,8 @@ defmodule PianoCtl.StationTags do
     "Deepak Chopra & Adam Plack Radio" => "Deepak Chopra",
     "I Love Paris (Live) Radio" => "I Love Paris",
     "Skyrim Main Theme (feat. Lindsey Sterling) Radio" => "Skyrim Main Theme",
-    "Future People (Live From Capitol Studio A) Radio" => "Future People"
+    "Future People (Live From Capitol Studio A) Radio" => "Future People",
+    "The Christmas Song (Chestnuts Roasting On An Open Fire) Radio" => "The Christmas Song"
   }
 
   def ordered_tags, do: @ordered_tags
