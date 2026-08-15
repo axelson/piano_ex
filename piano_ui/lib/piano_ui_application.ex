@@ -16,7 +16,7 @@ defmodule PianoUiApplication do
     children =
       [
         {Phoenix.PubSub, name: :piano_ui_pubsub},
-        {Phoenix.PubSub, name: PianoCtl.PubSub},
+        maybe_start_piano_ctl_pubsub(),
         {Finch, name: :piano_ui_finch},
         {Cluster.Supervisor, [topologies, [name: PianoUi.ClusterSupervisor]]},
         {DynamicSupervisor, name: PianoUi.MainSupervisor, strategy: :one_for_one},
@@ -30,6 +30,14 @@ defmodule PianoUiApplication do
       |> List.flatten()
 
     Supervisor.start_link(children, strategy: :one_for_one)
+  end
+
+  defp maybe_start_piano_ctl_pubsub do
+    if Application.get_env(:piano_ui, :start_piano_ctl_pubsub) do
+      [Supervisor.child_spec({Phoenix.PubSub, name: PianoCtl.PubSub}, id: PianoCtl.PubSub)]
+    else
+      []
+    end
   end
 
   if Mix.env() == :test do

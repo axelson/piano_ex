@@ -32,7 +32,7 @@ defmodule PianoUi.MixProject do
       {:finch, "~> 0.10"},
       {:piano_ctl, path: "../piano_ctl", runtime: false},
       # {:govee_semaphore, path: "~/dev/govee_semaphore"},
-      {:govee_phx, github: "axelson/govee_phx"},
+      {:govee_phx, github: "axelson/govee_phx", runtime: false},
       {:govee_semaphore, github: "axelson/govee_semaphore"},
       {:font_metrics, "~> 0.5.0"},
       # {:scenic_widget_contrib, github: "scenic-contrib/scenic-widget-contrib"},

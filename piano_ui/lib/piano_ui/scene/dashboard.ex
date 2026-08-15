@@ -124,6 +124,8 @@ defmodule PianoUi.Scene.Dashboard do
 
   defp get_current_song do
     PianoCtl.get_current_song()
+  catch
+    :exit, _ -> nil
   end
 
   @impl GenServer

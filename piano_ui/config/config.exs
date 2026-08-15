@@ -9,3 +9,7 @@ config :piano_ui, meeting_module: nil
 # Set this to control a keylight directly. The module should implement the
 # `PianoUi.KeylightBehaviour`
 config :piano_ui, keylight_module: nil
+
+config :govee_phx, transport_type: :disabled
+
+config :piano_ui, start_piano_ctl_pubsub: true
