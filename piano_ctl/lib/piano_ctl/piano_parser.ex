@@ -5,6 +5,7 @@ defmodule PianoCtl.PianoParser do
     "album" => :album,
     "coverArt" => :cover_art,
     "stationName" => :station_name,
+    "stationArtUrl" => :station_art_url,
     "songStationName" => :song_station_name,
     "pRet" => :p_ret,
     "pRetStr" => :p_ret_str,
@@ -31,6 +32,7 @@ defmodule PianoCtl.PianoParser do
       field :album, String.t()
       field :cover_art, String.t()
       field :station_name, String.t()
+      field :station_art_url, String.t()
       field :song_station_name, String.t()
       field :p_ret, String.t()
       field :p_ret_str, String.t()
@@ -42,6 +44,8 @@ defmodule PianoCtl.PianoParser do
       field :detail_url, String.t()
       field :station_count, String.t()
       field :stations, [any()]
+      # Keyed by station number, "" when a station has no artwork
+      field :station_art_urls, %{integer() => String.t()}, default: %{}
       field :next_songs, [map()], default: []
     end
   end
@@ -83,6 +87,14 @@ defmodule PianoCtl.PianoParser do
             station = {station_num, station_name}
             Map.update(acc, :stations, [station], &[station | &1])
 
+          {:station_art_url, station_num, url} ->
+            Map.update(
+              acc,
+              :station_art_urls,
+              %{station_num => url},
+              &Map.put(&1, station_num, url)
+            )
+
           {:next_song, index, key, value} ->
             next_songs = Map.get(acc, :next_songs, %{})
             song = Map.get(next_songs, index, %{})
@@ -121,6 +133,11 @@ defmodule PianoCtl.PianoParser do
   end
 
   defp parse_one_line("END_STREAM"), do: :end_of_stream
+
+  defp parse_one_line("stationArtUrl" <> rest) do
+    {station_number, "=" <> url} = Integer.parse(rest, 10)
+    {:station_art_url, station_number, url}
+  end
 
   defp parse_one_line("station" <> rest) do
     {station_number, "=" <> station_name} = Integer.parse(rest, 10)

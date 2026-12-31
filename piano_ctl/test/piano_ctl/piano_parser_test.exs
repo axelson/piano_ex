@@ -76,6 +76,36 @@ defmodule PianoCtlTest.PianoParserTest do
     assert length(event.stations) == 51
   end
 
+  test "parse usergetstations with station artwork" do
+    contents = """
+    usergetstations
+    stationName=
+    stationArtUrl=
+    songStationName=
+    pRet=1
+    stationCount=2
+    station0=50's Music Radio
+    stationArtUrl0=https://example.com/a.jpg?w=500
+    station1=Adele Radio
+    stationArtUrl1=
+    """
+
+    assert {:ok, :event, %PianoParser.Event{} = event, :empty} = PianoParser.parse(contents)
+
+    assert event.event_name == "usergetstations"
+    assert Enum.sort(event.stations) == [{0, "50's Music Radio"}, {1, "Adele Radio"}]
+    assert event.station_art_url == ""
+    assert event.station_art_urls == %{0 => "https://example.com/a.jpg?w=500", 1 => ""}
+  end
+
+  test "parse the current station's artwork" do
+    contents = "songstart\nstationName=Adele Radio\nstationArtUrl=https://example.com/a.jpg\n"
+
+    assert {:ok, :event, %PianoParser.Event{} = event, :empty} = PianoParser.parse(contents)
+    assert event.station_name == "Adele Radio"
+    assert event.station_art_url == "https://example.com/a.jpg"
+  end
+
   # describe "parse/1" do
   #   test "parse" do
   #     IO.puts "go"
