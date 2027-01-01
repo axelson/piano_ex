@@ -40,9 +40,9 @@ defmodule PianoCtl.CommandRunner do
   def handle_call({:change_station, station_number}, _from, state) do
     Logger.info("Changing to station #{station_number}")
 
-    case Application.get_env(:piano_ctl, :stdin_sender) do
+    case Application.get_env(:piano_ctl, :change_station_fn) do
       {mod, fun} ->
-        apply(mod, fun, ["s#{station_number}\n"])
+        apply(mod, fun, [station_number])
         {:reply, :ok, state}
 
       nil ->
