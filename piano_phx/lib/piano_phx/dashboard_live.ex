@@ -6,7 +6,7 @@ defmodule PianoPhx.DashboardLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Phoenix.PubSub.subscribe(PianoPhx.PubSub, @topic)
+      Phoenix.PubSub.subscribe(PianoCtl.PubSub, @topic)
     end
 
     song = if connected?(socket), do: fetch_current_song(), else: nil
@@ -355,7 +355,9 @@ defmodule PianoPhx.DashboardLive do
           <.icon name="hero-chevron-down" class="size-4" />
         </span>
         {@display}
-        <span data-tag-count class="text-base-content/40 font-normal text-xs ml-0.5 hidden">{length(@stations)}</span>
+        <span data-tag-count class="text-base-content/40 font-normal text-xs ml-0.5 hidden">{length(
+          @stations
+        )}</span>
       </button>
       <div data-tag-content class="pl-6">
         <div class="grid grid-cols-2 gap-x-1">
