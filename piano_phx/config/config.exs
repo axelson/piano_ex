@@ -11,7 +11,7 @@ config :piano_phx,
   generators: [timestamp_type: :utc_datetime]
 
 config :piano_ctl,
-  pubsub: PianoPhx.PubSub,
+  pubsub: PianoCtl.PubSub,
   song_topic: "piano:now_playing",
   libcluster_hosts: []
 
